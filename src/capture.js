@@ -1,5 +1,5 @@
-import { $, notice } from './ui.js';
-import { label } from './language.js';
+import { $, notice } from './ui.js?v=2';
+import { label } from './language.js?v=2';
 
 function download(blob, extension) {
   const link = document.createElement('a');

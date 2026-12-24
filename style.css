@@ -22,6 +22,14 @@ body { overflow: hidden; overscroll-behavior: none; user-select: none }
 #target.closed { background: #c0f96566; scale: .65 }
 #timer { position: fixed; top: 16%; left: 50%; transform: translateX(-50%); color: #fff; background: #a92330; font: bold 13px ui-monospace, Consolas, monospace; padding: 6px 12px; border-radius: 20px; pointer-events: none }
 #record.live { color: #ff666e; border-color: #ff666e }
+#camera-error { position: fixed; top: max(88px, 16dvh); left: 50%; transform: translateX(-50%); width: min(94vw, 410px); padding: 18px 22px 22px; background: #191a1efc; border-radius: 20px; z-index: 3; max-height: 74dvh; overflow-y: auto }
+#camera-error .heading { margin-bottom: 6px }
+#camera-error p { color: #e3e4eb; margin-bottom: 8px; user-select: text }
+#camera-error code { font-size: 12px; color: var(--muted); user-select: text }
+.cam-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px }
+.cam-actions button { background: #ffffff10; font-size: 13px; flex-grow: 1; padding-inline: 10px }
+#cam-retry { background: var(--lime); color: #121b0b }
+#cam-url { font-size: 14px; padding: 8px; user-select: all; cursor: text }
 #message { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); background: #22242aeb; border-radius: 12px; border: 1px solid var(--edge); padding: 11px 16px; max-width: 90%; width: max-content; text-align: center; font-size: 14px; z-index: 3; pointer-events: none }
 svg { flex-shrink: 0; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round }
 header, footer {

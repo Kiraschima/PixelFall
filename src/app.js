@@ -1,8 +1,10 @@
 import { createParticles } from './particles.js';
 import { createCanvasParticles } from './fallback.js';
 import { Gesture, loadTracker } from './hands.js';
-import { saveFrame, setupRecording } from './capture.js';
-import { $, bindPointer, updateBar, setupUI, params, notice, quality, reduced } from './ui.js';
+import { saveFrame, setupRecording } from './capture.js?v=2';
+import { $, bindPointer, updateBar, setupUI, params, notice, quality, reduced } from './ui.js?v=2';
+import { bounded, cameraProblem, requestCamera, stopStream } from './camera.js';
+import { text } from './language.js?v=2';
 
 const canvas = $('field');
 const video = $('video');
@@ -13,7 +15,7 @@ const state = {
 };
 const view = {};
 const refresh = () => updateBar(state);
-let source = sample, renderer, fallback, gesture, cameraRequest = 0, imageRequest = 0;
+let source = sample, renderer, fallback, gesture, cameraRequest, imageRequest = 0;
 let dirty = true, saveNext = false, reset = false, input, hand, lastInput = -Infinity;
 let stopRecording;
 let lastFrame, lastDetection, lastVideoTime, lastFPS = 0, frames = 0;
@@ -52,19 +54,26 @@ function clearHand() {
   hand = null;
   $('target').hidden = true;
 }
-function stop(stream) {
-  stream?.getTracks().forEach(track => track.stop());
+function showCameraError(error) {
+  const reason = cameraProblem(error);
+  $('cam-reason').dataset.text = reason;
+  $('cam-reason').textContent = text(reason);
+  $('cam-code').textContent = error.name || '';
+  $('cam-link').textContent = text('copy');
+  $('cam-url').hidden = true;
+  $('camera-error').hidden = false;
 }
 function stopCamera() {
-  cameraRequest++;
-  stop(video.srcObject);
+  cameraRequest?.abort();
+  stopStream(video.srcObject);
   video.srcObject = null;
-  state.loading = state.pending = false;
+  state.loading = state.pending = state.retrying = false;
   state.tracker?.close();
   state.tracker = null;
   clearHand();
 }
 function use(next, mode) {
+  $('camera-error').hidden = true;
   stopRecording();
   imageRequest++;
   if (mode !== 'webcam') stopCamera();
@@ -98,46 +107,56 @@ async function photo(file) {
 }
 
 async function camera() {
+  $('camera-error').hidden = true;
   if (state.mode === 'webcam') return demo();
   if (state.pending) { stopCamera(); refresh(); return; }
   imageRequest++;
-  const id = ++cameraRequest;
+  cameraRequest = new AbortController();
+  const { signal } = cameraRequest;
   state.pending = true;
+  state.retrying = false;
   notice(null);
   refresh();
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+    if (!window.isSecureContext) throw new DOMException('HTTPS required', 'InsecureContext');
+    stream = await requestCamera(navigator.mediaDevices, signal, () => {
+      state.retrying = true;
+      refresh();
     });
-    if (id !== cameraRequest) return stop(stream);
+    if (signal.aborted) return stopStream(stream);
+    const track = stream.getVideoTracks()[0];
+    if (!track || track.readyState === 'ended') throw new DOMException('Stream ended', 'Disconnected');
+    track.addEventListener('ended', () => {
+      if (state.mode === 'webcam') demo();
+      else { stopCamera(); refresh(); }
+      showCameraError({ name: 'Disconnected' });
+    }, { once: true, signal });
     video.srcObject = stream;
-    await video.play();
-    if (id !== cameraRequest) return stop(stream);
-    stream.getVideoTracks()[0].addEventListener('ended', () => {
-      if (id === cameraRequest) { demo(); notice('camFail'); }
-    });
+    video.muted = true;
+    await bounded(() => video.play(), signal, 8000);
+    if (signal.aborted) return stopStream(stream);
+    if (!video.videoWidth || !video.videoHeight) throw new DOMException('No frame', 'NotReadableError');
     state.pending = false;
     state.loading = true;
     lastVideoTime = -1;
     lastDetection = -Infinity;
     gesture = new Gesture();
     use(video, 'webcam');
-  } catch {
-    stop(stream);
-    if (id === cameraRequest) {
-      stopCamera();
-      notice('camFail');
-      refresh();
-    }
+  } catch (error) {
+    stopStream(stream);
+    if (signal.aborted) return;
+    if (state.mode === 'webcam') demo();
+    else { stopCamera(); refresh(); }
+    showCameraError(error);
     return;
   }
   try {
     const tracker = await loadTracker();
-    if (id !== cameraRequest) { tracker.close(); return; }
+    if (signal.aborted) { tracker.close(); return; }
     state.tracker = tracker;
   } catch (error) {
-    if (id !== cameraRequest) return;
+    if (signal.aborted) return;
     console.warn('Hand tracking unavailable', error);
     notice('handFail', 6000);
   }

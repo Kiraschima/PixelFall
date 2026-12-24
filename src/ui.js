@@ -1,4 +1,4 @@
-import { label, text, translate } from './language.js';
+import { label, text, translate } from './language.js?v=2';
 
 export const $ = id => document.getElementById(id);
 export const coarse = matchMedia('(pointer: coarse)');
@@ -27,7 +27,7 @@ function icon(id, name) {
   $(id).querySelector('use').setAttribute('href', '#i-' + name);
 }
 
-export function updateBar({ mode, pending, tracker, paused, loading, count }) {
+export function updateBar({ mode, pending, retrying, tracker, paused, loading, count }) {
   for (const id of ['demo', 'webcam', 'upload']) {
     $(id).setAttribute('aria-pressed', mode === id);
   }
@@ -36,7 +36,7 @@ export function updateBar({ mode, pending, tracker, paused, loading, count }) {
   const hands = mode === 'webcam' && tracker;
   icon('hint', hands || coarse.matches ? 'hand' : 'mouse');
   const narrow = innerWidth <= 760;
-  const tip = pending ? 'starting' : paused ? 'paused' : loading ? 'loading'
+  const tip = pending ? (retrying ? 'retrying' : 'starting') : paused ? 'paused' : loading ? 'loading'
     : hands ? (narrow ? 'shortHand' : 'handTip') : narrow ? 'shortTip' : coarse.matches ? 'touch' : 'tip';
   $('tip').textContent = text(tip);
   $('count').textContent = count.toLocaleString(document.documentElement.lang);
@@ -97,6 +97,19 @@ export function setupUI(app, fallback) {
   $('lang').onclick = () => { translate(true); app.refresh(); };
   $('demo').onclick = app.demo;
   $('webcam').onclick = app.camera;
+  $('cam-retry').onclick = app.camera;
+  $('cam-dismiss').onclick = () => { $('camera-error').hidden = true; };
+  $('cam-link').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $('cam-link').textContent = text('copied');
+    } catch {
+      const link = $('cam-url');
+      link.value = location.href;
+      link.hidden = false;
+      link.select();
+    }
+  };
   $('upload').onclick = () => $('file').click();
   $('file').onchange = e => {
     app.photo(e.target.files[0]);
@@ -134,6 +147,7 @@ export function setupUI(app, fallback) {
   document.addEventListener('keydown', e => {
     if (guide.open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.code === 'Escape') {
+      $('camera-error').hidden = true;
       setPanel(false);
       if (header.hidden) toggleUI();
       return;
