@@ -1,0 +1,9 @@
+{
+  "name": "pixelfall",
+  "description": "A WebGL particle camera controlled by your hands",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07080a">
+  <meta name="description" content="Break photos and live camera frames into particles. Move to scatter, hold to attract, release to explode. Runs in your browser.">
+  <meta property="og:title" content="PixelFall · Interactive particle camera">
+  <meta property="og:image" content="https://kiraschima.github.io/PixelFall/assets/cover.jpg">
+  <title>PixelFall — Interactive particle camera</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/mark.svg">
+  <link rel="preload" as="image" href="./assets/betta.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="i-demo" viewBox="0 0 24 24"><path d="M9 2c1.4 6.9 1.7 7.5 8 9-6.3 1.4-6.6 2-8 9-1.6-7-1.8-7.6-8-9 6.2-1.5 6.4-2.1 8-9Z"/><path d="M19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></symbol>
+    <symbol id="i-webcam" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 5-3h1v10h-1l-5-3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.4A2.7 2.7 0 0 0 12 14m0 2.7v.1"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.58.1.79-.25.79-.56v-2.17c-3.23.7-3.91-1.38-3.91-1.38-.53-1.35-1.29-1.71-1.29-1.71-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.69 1.26 3.35.96.1-.74.4-1.26.74-1.55-2.59-.29-5.31-1.29-5.31-5.74 0-1.27.46-2.31 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .99-.32 3.19 1.19a11.2 11.2 0 0 1 5.82 0c2.21-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.78.12 3.07.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.32 5.73.42.37.8 1.07.8 2.16v3.21c0 .31.2.67.8.56A11.55 11.55 0 0 0 12 .7Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-burst" viewBox="0 0 24 24"><path d="M12 1v6m0 10v6M1 12h6m10 0h6M4 4l4.6 4.6m6.8 6.8L20 20M4 20l4.6-4.6m6.8-6.8L20 4m-2.8-4-1.4 3.4m-7.6 17.2L6.8 24M0 6.8l3.4 1.4m17.2 7.6 3.4 1.4M6.8 0l1.4 3.4m7.6 17.2 1.4 3.4M0 17.2l3.4-1.4m17.2-7.6L24 6.8" transform="translate(1 1) scale(.917)"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3.3 10a9 9 0 1 1 .6 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9z" fill="currentColor"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 18h3m5 0h10M3 12h10m5 0h3"/><circle cx="8.5" cy="6" r="2"/><circle cx="15.5" cy="12" r="2"/><circle cx="8.5" cy="18" r="2"/></symbol>
+    <symbol id="i-shot" viewBox="0 0 24 24"><path d="M5 6h2l2-3h6l2 3h2a3 3 0 0 1 3 3v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a3 3 0 0 1 3-3Z"/><circle cx="12" cy="12.5" r="4"/></symbol>
+    <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24"><path d="M5 3 21 13l-8 1-4 7z"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 12V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v8c0 10-10 9-13 4l-4-7a1.8 1.8 0 0 1 3-2l2 2Z"/></symbol>
+  </svg>
+  <main>
+    <canvas id="field" data-label="canvas"></canvas>
+    <div id="target" hidden></div>
+    <div id="drop" hidden><span data-text="drop"></span></div>
+    <video id="video" playsinline muted hidden></video>
+    <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp" hidden>
+    <div id="message" role="status" hidden></div>
+    <div id="timer" role="status" hidden></div>
+  </main>
+
+  <header>
+    <h1><img src="./assets/mark.svg" width="31" height="33" alt="">PixelFall</h1>
+    <nav class="glass" data-label="source">
+      <button id="demo" aria-pressed="true"><svg><use href="#i-demo"/></svg><span data-text="demo"></span></button>
+      <button id="webcam" aria-pressed="false"><svg><use href="#i-webcam"/></svg><span data-text="webcam"></span></button>
+      <button id="upload" aria-pressed="false"><svg><use href="#i-upload"/></svg><span data-text="upload"></span></button>
+    </nav>
+    <div class="links">
+      <button id="lang" class="icon"></button>
+      <button id="help" class="icon" data-label="help"><svg><use href="#i-help"/></svg></button>
+      <a href="https://github.com/Kiraschima/PixelFall" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg><use href="#i-github"/></svg><span>GitHub</span><svg class="arrow"><use href="#i-arrow"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <footer>
+    <div class="stats"><i></i><span id="count"></span><span data-text="particles"></span><b></b><span id="fps"></span></div>
+    <div class="controls">
+      <div id="hint"><svg><use href="#i-mouse"/></svg><span id="tip"></span></div>
+      <div class="dock glass">
+        <button id="burst" class="primary"><svg><use href="#i-burst"/></svg><span data-text="burst"></span><kbd>Space</kbd></button>
+        <button id="reset"><svg><use href="#i-reset"/></svg><span data-text="reset"></span></button>
+        <div class="line"></div>
+        <button id="pause" class="icon" data-label="pause"><svg><use href="#i-pause"/></svg></button>
+        <button id="settings" class="icon" data-label="settings" aria-expanded="false" aria-controls="panel"><svg><use href="#i-settings"/></svg></button>
+      </div>
+      <section id="panel" class="glass" hidden>
+        <div class="heading"><h2 data-text="settings"></h2><button class="icon" data-label="close" id="dismiss"><svg><use href="#i-close"/></svg></button></div>
+        <label><span data-text="quality"></span>
+          <select id="quality">
+            <option value="60000">60K</option><option value="240000" selected>240K</option><option value="960000">960K</option><option value="2073600">2.07M</option>
+          </select>
+        </label>
+        <div id="sliders"></div>
+        <button class="subtle" id="defaults" data-text="defaults"></button>
+      </section>
+    </div>
+    <div class="actions">
+      <button id="record" class="icon glass" data-label="record"><svg><use href="#i-record"/></svg></button>
+      <button id="shot" class="icon glass" data-label="shot"><svg><use href="#i-shot"/></svg></button>
+      <button id="full" class="icon glass" data-label="full"><svg><use href="#i-full"/></svg></button>
+    </div>
+  </footer>
+
+  <dialog id="guide" class="glass">
+    <div class="heading"><h2 data-text="help"></h2><button id="close" class="icon" data-label="close"><svg><use href="#i-close"/></svg></button></div>
+    <h3 data-text="mouse"></h3><p data-text="pointHelp"></p>
+    <h3 data-text="webcam"></h3><p data-text="handHelp"></p>
+    <h3 data-text="shortcuts"></h3><p data-text="keys"></p>
+    <p class="note" data-text="privacy"></p>
+  </dialog>
+  <noscript>PixelFall requires JavaScript.</noscript>
+</body>
+</html>
